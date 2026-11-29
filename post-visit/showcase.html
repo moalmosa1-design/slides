@@ -1,0 +1,256 @@
+<title>Post-Visit Assistant</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical showcase for colleagues
+   IDEA a hospital route: a patient question travels past stations (safety, Claude, EHR) and lights the path it takes
+   PICTURE phone chat mock + live route diagram; picking a scenario re-plays both
+   COLOUR white ground, ink, scrubs green leads, emergency red accent, pale green fields
+   TYPE Manrope display + Inter text
+   LAYOUT laptop: title row with figures, then phone | route side by side; phone: title, chat, route stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1412);--ink:light-dark(#101418,#e8efec);--mute:light-dark(#4e5a56,#9fb0aa);--green:light-dark(#0f7a5c,#3fc49a);--field:light-dark(#e8f4ef,#15231e);--line:light-dark(#d3e2dc,#24352f);--red:light-dark(#c8231a,#ff6b5e);--redf:light-dark(#fdecea,#3a1a17);--card:light-dark(#ffffff,#141d1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Manrope,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(34px,5vw,50px);font-weight:800}
+h2{font-size:clamp(24px,3vw,32px);font-weight:700;margin-bottom:10px}
+h3{font-size:18px;font-weight:700;margin-bottom:6px}
+p{margin:0 0 10px}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--field);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 40px)}
+.top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:end}
+.lede{font-size:18px;color:var(--mute);max-width:60ch;margin-top:12px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.fig b{display:block;font:800 clamp(28px,3.4vw,38px)/1 Manrope,sans-serif;color:var(--green);white-space:nowrap}
+.fig span{font-size:14px;color:var(--mute)}
+.stage{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px;margin-top:28px;align-items:stretch}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.tabs button{font:600 15px Inter,sans-serif;padding:10px 14px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.tabs button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.phone{background:#101418;border-radius:34px;padding:12px;box-shadow:0 1px 0 var(--line)}
+.screen{background:var(--card);border-radius:24px;height:520px;display:flex;flex-direction:column;overflow:hidden}
+.bar{display:flex;justify-content:space-between;font:600 13px Inter,sans-serif;padding:10px 20px 6px;color:var(--ink)}
+.apphead{padding:6px 16px 10px;border-bottom:1px solid var(--line);font:700 15px Manrope,sans-serif}
+.apphead small{display:block;font:400 13px Inter,sans-serif;color:var(--mute)}
+.chat{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.m{padding:9px 12px;border-radius:14px;max-width:88%;font-size:14.5px;line-height:1.45;background:var(--field)}
+.m.me{align-self:flex-end;background:var(--green);color:#fff}
+.m.alert{background:var(--redf);color:var(--red);font-weight:600}
+.m small{display:block;margin-top:6px;font-size:13px;color:var(--mute)}
+.m.alert small{color:var(--red)}
+.input{margin:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--mute)}
+.route{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column}
+.route h3{margin-bottom:14px}
+.st{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;position:relative;padding-bottom:16px;opacity:.35;transition:opacity .3s}
+.st.on{opacity:1}
+.st::before{content:"";position:absolute;left:21px;top:44px;bottom:0;width:3px;background:var(--line)}
+.st.on::before{background:var(--green)}
+.st:last-child::before{display:none}
+.dot{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--field);border:2px solid var(--line);font:800 15px Manrope,sans-serif;color:var(--mute)}
+.st.on .dot{background:var(--green);border-color:var(--green);color:#fff}
+.st.on.red .dot{background:var(--red);border-color:var(--red)}
+.st h4{margin:0;font:700 16px Manrope,sans-serif}
+.st p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.st code{font-size:13px}
+.note{font-size:13px;color:var(--mute);margin-top:auto;padding-top:10px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--card)}
+.card p{font-size:15px;color:var(--mute)}
+pre{overflow-x:auto;background:var(--field);border-radius:10px;padding:10px 12px;font-size:13px;margin:8px 0 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td code{font-size:13.5px;white-space:nowrap}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+ul.chk{list-style:none;padding:0;margin:0}
+ul.chk li{padding:9px 0 9px 30px;border-bottom:1px solid var(--line);position:relative;font-size:15px}
+ul.chk li::before{position:absolute;left:0;top:8px;font-weight:800}
+.ok li::before{content:"✓";color:var(--green)}
+.no li::before{content:"○";color:var(--mute)}
+.warn li::before{content:"!";color:var(--red);left:6px}
+.tag{display:inline-block;font:600 13px Inter,sans-serif;padding:2px 10px;border-radius:999px;background:var(--field);color:var(--green);margin-bottom:8px}
+.tag.r{background:var(--redf);color:var(--red)}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:900px){.top,.stage{grid-template-columns:minmax(0,1fr)}.phone{max-width:380px;margin:0 auto;width:100%}.three{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:600}.screen{height:460px}}
+@media(prefers-reduced-motion:reduce){.st{transition:none}}
+</style>
+
+<section class="band hero">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>Post-Visit Assistant</h1>
+    <p class="lede">A patient chatbot that reads the hospital record over FHIR and explains diagnoses, visits, results and discharge instructions in plain language. Built on Claude with read-only EHR tools.</p>
+   </div>
+   <div class="figs">
+    <div class="fig"><b>8</b><span>read-only EHR tools</span></div>
+    <div class="fig"><b>18/18</b><span>offline tests passing</span></div>
+    <div class="fig"><b>0</b><span>tool arguments that pick the patient</span></div>
+   </div>
+  </div>
+
+  <div class="stage">
+   <div>
+    <div class="tabs" role="group" aria-label="Scenario">
+     <button id="t-visit" aria-pressed="true" data-s="visit">My ER visit</button>
+     <button id="t-lab" aria-pressed="false" data-s="lab">A lab result</button>
+     <button id="t-er" aria-pressed="false" data-s="er">Emergency</button>
+    </div>
+    <div class="phone"><div class="screen">
+     <div class="bar"><span>9:41</span><span>5G ▮▮▮</span></div>
+     <div class="apphead">Post-Visit Assistant<small>Signed in as Sam Rivera (synthetic patient)</small></div>
+     <div class="chat" id="chat" aria-live="polite"></div>
+     <div class="input">Ask about your visit…</div>
+    </div></div>
+   </div>
+   <div class="route">
+    <h3>What happens to the question</h3>
+    <div id="route"></div>
+    <p class="note">The chat replies are illustrations written from the synthetic record, not recorded model output. The emergency reply is the app's real fixed text.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Guardrails that don't rely on the AI</h2>
+  <p style="color:var(--mute);max-width:70ch">The system prompt tells Claude to stay grounded and not to diagnose or change doses. These three protections hold even if the model gets it wrong.</p>
+  <div class="three" style="margin-top:18px">
+   <div class="card"><h3>One patient per session</h3><p>The patient ID comes from the SMART sign-in token and is fixed inside the tools. Claude can't name a patient, and every record fetched by ID is checked to belong to them.</p><pre>tools.run("list_visits", {"patient_id": "pat-002"})
+→ ToolInputError: unexpected ['patient_id']</pre></div>
+   <div class="card"><h3>Emergencies skip the model</h3><p>Red-flag phrases such as chest pain, trouble breathing, stroke signs and self-harm get a fixed reply with the emergency number or crisis line straight away. No model call is made.</p><pre>check_message("I have chest pain")
+→ kind="emergency", 0 API calls</pre></div>
+   <div class="card"><h3>Audit trail without PHI</h3><p>Each lookup is logged with the tool name, arguments and outcome. The patient ID is stored as a hash, and record contents are never written.</p><pre>{"event":"ehr_read","patient":"9f2c…",
+ "tool":"get_visit_notes","ok":true}</pre></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="background:var(--field)">
+ <div class="wrap">
+  <h2>What the bot can look up</h2>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Tool</th><th>Patient asks</th><th>FHIR resource</th></tr></thead>
+   <tbody id="tools"></tbody>
+  </table></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap two">
+  <div>
+   <h2>Where it stands</h2>
+   <span class="tag">Verified</span>
+   <ul class="chk ok">
+    <li>Tools return the right data from the synthetic record</li>
+    <li>Another patient's visit is blocked, with the same message as "not found"</li>
+    <li>Tool loop, error handling and refusal rollback, tested with a stand-in for Claude</li>
+    <li>Web app: sign-in, session, emergency reply</li>
+   </ul>
+   <span class="tag" style="margin-top:18px">Not yet tested</span>
+   <ul class="chk no">
+    <li>Live Claude replies (no API key in the build session)</li>
+    <li>SMART sign-in against a real EHR sandbox</li>
+    <li>Vendor differences (Epic, Oracle Health); PDF notes aren't read yet</li>
+   </ul>
+  </div>
+  <div>
+   <h2>Before patients use it</h2>
+   <span class="tag r">Required</span>
+   <ul class="chk warn">
+    <li>A BAA or equivalent data agreement covering PHI; confirm which API features it covers</li>
+    <li>Local privacy law and data residency (HIPAA, PDPL, GDPR as applicable)</li>
+    <li>Clinical sign-off on the prompt, red-flag list and escalation wording</li>
+    <li>Check whether it counts as software as a medical device</li>
+    <li>Encrypted session store, token refresh, HTTPS, rate limits</li>
+    <li>An evaluation set of real de-identified questions, graded for accuracy and safety</li>
+    <li>Respect the EHR's result-release delays; add Arabic red-flag phrases if needed</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <h2>Code map</h2>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>File</th><th>Role</th></tr></thead>
+   <tbody id="files"></tbody>
+  </table></div>
+  <footer style="margin-top:18px">Python · FastAPI · Anthropic SDK · FHIR R4 / SMART on FHIR. Code on branch <code>claude/vibrant-brahmagupta-9hww3r</code>, folder <code>post-visit/</code>. All patient data shown is synthetic.</footer>
+ </div>
+</section>
+
+<script>
+{
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STATIONS = [
+  ['1','Sign-in','SMART on FHIR login returns an access token and the patient ID.'],
+  ['2','Safety check','Regex red flags run first. A match returns fixed emergency text.'],
+  ['3','Claude','<code>claude-opus-5-5</code> with the system prompt and 8 tools, adaptive thinking, effort high.'],
+  ['4','EHR tools','Read-only FHIR calls, bound to this patient, each one audit-logged.'],
+  ['5','Answer','Plain-language reply that names the visit or document it came from.'],
+];
+const SCEN = {
+  visit: { on:[0,1,2,3,4], red:false, msgs:[
+    ['me','What did they find at my ER visit?'],
+    ['bot','At your Emergency Department visit on 12 March 2026, you were diagnosed with community-acquired pneumonia, a lung infection you picked up outside hospital. Your chest X-ray showed it in the lower part of your right lung.\n\nThe discharge summary says to take amoxicillin-clavulanate twice daily for 7 days and to see your primary care doctor in 7–10 days.','Checked: list visits, get visit details, get visit notes'],
+  ]},
+  lab: { on:[0,1,2,3,4], red:false, msgs:[
+    ['me','Is my white blood cell count bad?'],
+    ['bot','On 12 March your white blood cell count was 14.2 (normal range 4.0–11.0), and the lab flagged it as high. White blood cells fight infection, and a raised count is common when the body is fighting one. Your record links this test to your pneumonia visit.\n\nYour care team can tell you what it means for you and whether it needs rechecking.','Checked: list lab results'],
+  ]},
+  er: { on:[0,1], red:true, msgs:[
+    ['me','I have chest pain and can’t breathe'],
+    ['alert','What you’re describing could be a medical emergency. Please call 911 or go to the nearest emergency department now. Don’t wait for a reply here.','Fixed reply · model not called'],
+  ]},
+};
+const route = document.getElementById('route'), chat = document.getElementById('chat');
+function show(key){
+  const s = SCEN[key];
+  route.innerHTML = STATIONS.map((st,i)=>{
+    const on = s.on.includes(i), red = s.red && i===1;
+    const text = red ? 'Red flag matched: “chest pain”. Emergency text returned at once; steps 3–5 are skipped.' : st[2];
+    return `<div class="st${on?' on':''}${red?' red':''}"><div class="dot">${st[0]}</div><div><h4>${st[1]}</h4><p>${text}</p></div></div>`;
+  }).join('');
+  chat.innerHTML = s.msgs.map(([who,t,meta])=>`<div class="m ${who==='me'?'me':who==='alert'?'alert':''}">${esc(t).replace(/\n/g,'<br>')}${meta?`<small>${esc(meta)}</small>`:''}</div>`).join('');
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.s===key));
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.s)));
+show('visit');
+
+const TOOLS = [
+  ['get_patient_profile','“Is my date of birth right?”','Patient'],
+  ['list_visits','“When was my last visit?”','Encounter'],
+  ['get_visit_details','“What happened at my ER visit?”','Encounter + Condition, Procedure, MedicationRequest, Observation'],
+  ['list_diagnoses','“What conditions do I have?”','Condition'],
+  ['list_medications','“How do I take my antibiotic?”','MedicationRequest'],
+  ['list_lab_results','“What was my HbA1c?”','Observation (laboratory)'],
+  ['list_allergies','“What am I allergic to?”','AllergyIntolerance'],
+  ['get_visit_notes','“When should I go back to hospital?”','DocumentReference (discharge summary, reports)'],
+];
+document.getElementById('tools').innerHTML = TOOLS.map(([t,q,r])=>`<tr><td data-l="Tool"><code>${t}</code></td><td data-l="Patient asks">${q}</td><td data-l="FHIR">${r}</td></tr>`).join('');
+
+const FILES = [
+  ['app/assistant.py','Claude tool loop, refusal handling, audit log'],
+  ['app/tools.py','The 8 tools and the one-patient binding'],
+  ['app/fhir.py','Real FHIR client and a mock client for synthetic data'],
+  ['app/prompts.py','System prompt: grounding, plain language, limits, escalation'],
+  ['app/safety.py','Emergency and self-harm detection before the model'],
+  ['app/smart_auth.py','SMART on FHIR sign-in (OAuth 2.0 + PKCE)'],
+  ['app/main.py, static/index.html','FastAPI web app and chat UI'],
+  ['sample_data/','Synthetic patient: ER pneumonia visit and diabetes clinic'],
+  ['tests/','18 offline tests'],
+];
+document.getElementById('files').innerHTML = FILES.map(([f,r])=>`<tr><td data-l="File"><code>${f}</code></td><td data-l="Role">${r}</td></tr>`).join('');
+}
+</script>
