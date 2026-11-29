@@ -1,0 +1,610 @@
+{
+ "resourceType": "Bundle",
+ "type": "collection",
+ "entry": [
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "pat-001",
+    "name": [
+     {
+      "given": [
+       "Sam"
+      ],
+      "family": "Rivera",
+      "text": "Sam Rivera"
+     }
+    ],
+    "gender": "female",
+    "birthDate": "1971-04-09",
+    "communication": [
+     {
+      "language": {
+       "text": "English",
+       "coding": [
+        {
+         "system": "urn:ietf:bcp:47",
+         "code": "en",
+         "display": "English"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "pat-002",
+    "name": [
+     {
+      "text": "Other Person"
+     }
+    ],
+    "birthDate": "1980-01-01"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "enc-other",
+    "status": "finished",
+    "subject": {
+     "reference": "Patient/pat-002"
+    },
+    "class": {
+     "code": "EMER"
+    },
+    "period": {
+     "start": "2026-03-01T10:00:00Z"
+    },
+    "reasonCode": [
+     {
+      "text": "Fracture"
+     }
+    ]
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "enc-ed-0312",
+    "status": "finished",
+    "subject": {
+     "reference": "Patient/pat-001"
+    },
+    "class": {
+     "code": "EMER",
+     "display": "Emergency"
+    },
+    "type": [
+     {
+      "text": "Emergency department visit"
+     }
+    ],
+    "period": {
+     "start": "2026-03-12T19:40:00Z",
+     "end": "2026-03-13T01:15:00Z"
+    },
+    "reasonCode": [
+     {
+      "text": "Fever and cough"
+     }
+    ],
+    "serviceProvider": {
+     "display": "Emergency Department"
+    },
+    "participant": [
+     {
+      "individual": {
+       "display": "Dr. L. Haddad"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "cond-pna",
+    "subject": {
+     "reference": "Patient/pat-001"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-ed-0312"
+    },
+    "code": {
+     "text": "Community-acquired pneumonia",
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "385093006",
+       "display": "Community-acquired pneumonia"
+      }
+     ]
+    },
+    "clinicalStatus": {
+     "text": "active"
+    },
+    "verificationStatus": {
+     "text": "confirmed"
+    },
+    "onsetDateTime": "2026-03-09"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "id": "obs-wbc",
+    "status": "final",
+    "subject": {
+     "reference": "Patient/pat-001"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-ed-0312"
+    },
+    "category": [
+     {
+      "text": "laboratory"
+     }
+    ],
+    "code": {
+     "text": "White blood cell count"
+    },
+    "effectiveDateTime": "2026-03-12T20:10:00Z",
+    "valueQuantity": {
+     "value": 14.2,
+     "unit": "10*3/uL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 4.0
+      },
+      "high": {
+       "value": 11.0
+      }
+     }
+    ],
+    "interpretation": [
+     {
+      "text": "High"
+     }
+    ]
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "id": "obs-crp",
+    "status": "final",
+    "subject": {
+     "reference": "Patient/pat-001"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-ed-0312"
+    },
+    "category": [
+     {
+      "text": "laboratory"
+     }
+    ],
+    "code": {
+     "text": "C-reactive protein"
+    },
+    "effectiveDateTime": "2026-03-12T20:10:00Z",
+    "valueQuantity": {
+     "value": 86,
+     "unit": "mg/L"
+    },
+    "referenceRange": [
+     {
+      "high": {
+       "value": 5
+      },
+      "text": "< 5 mg/L"
+     }
+    ],
+    "interpretation": [
+     {
+      "text": "High"
+     }
+    ]
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "id": "obs-spo2",
+    "status": "final",
+    "subject": {
+     "reference": "Patient/pat-001"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-ed-0312"
+    },
+    "category": [
+     {
+      "text": "vital-signs"
+     }
+    ],
+    "code": {
+     "text": "Oxygen saturation"
+    },
+    "effectiveDateTime": "2026-03-12T19:50:00Z",
+    "valueQuantity": {
+     "value": 94,
+     "unit": "%"
+    }
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Procedure",
+    "id": "proc-cxr",
+    "status": "completed",
+    "subject": {
+     "reference": "Patient/pat-001"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-ed-0312"
+    },
+    "code": {
+     "text": "Chest X-ray"
+    },
+    "performedDateTime": "2026-03-12T20:30:00Z"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "MedicationRequest",
+    "id": "med-amox",
+    "status": "completed",
+    "intent": "order",
+    "subject": {
+     "reference": "Patient/pat-001"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-ed-0312"
+    },
+    "medicationCodeableConcept": {
+     "text": "Amoxicillin-clavulanate 875/125 mg tablet"
+    },
+    "dosageInstruction": [
+     {
+      "text": "Take 1 tablet by mouth twice daily for 7 days"
+     }
+    ],
+    "authoredOn": "2026-03-13",
+    "requester": {
+     "display": "Dr. L. Haddad"
+    },
+    "reasonCode": [
+     {
+      "text": "Community-acquired pneumonia"
+     }
+    ]
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "MedicationRequest",
+    "id": "med-para",
+    "status": "active",
+    "intent": "order",
+    "subject": {
+     "reference": "Patient/pat-001"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-ed-0312"
+    },
+    "medicationCodeableConcept": {
+     "text": "Paracetamol 500 mg tablet"
+    },
+    "dosageInstruction": [
+     {
+      "text": "Take 2 tablets (1 g) every 6 hours as needed for fever. Max 8 tablets (4 g) in 24 hours"
+     }
+    ],
+    "authoredOn": "2026-03-13",
+    "requester": {
+     "display": "Dr. L. Haddad"
+    }
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "DocumentReference",
+    "id": "doc-ed-dc",
+    "status": "current",
+    "subject": {
+     "reference": "Patient/pat-001"
+    },
+    "context": {
+     "encounter": [
+      {
+       "reference": "Encounter/enc-ed-0312"
+      }
+     ]
+    },
+    "type": {
+     "text": "Discharge summary"
+    },
+    "description": "ED discharge summary",
+    "date": "2026-03-13T01:10:00Z",
+    "author": [
+     {
+      "display": "Dr. L. Haddad"
+     }
+    ],
+    "content": [
+     {
+      "attachment": {
+       "contentType": "text/plain",
+       "data": "RU1FUkdFTkNZIERFUEFSVE1FTlQgRElTQ0hBUkdFIFNVTU1BUlkKRGlhZ25vc2lzOiBDb21tdW5pdHktYWNxdWlyZWQgcG5ldW1vbmlhLCByaWdodCBsb3dlciBsb2JlLgpIaXN0b3J5OiAzIGRheXMgb2YgZmV2ZXIsIGNvdWdoIHdpdGggeWVsbG93IHNwdXR1bSwgYW5kIHRpcmVkbmVzcy4KRmluZGluZ3M6IFRlbXAgMzguNiBDLCBveHlnZW4gc2F0dXJhdGlvbiA5NCUgb24gcm9vbSBhaXIuIENoZXN0IFgtcmF5IHNob3dzIHJpZ2h0IGxvd2VyIGxvYmUgY29uc29saWRhdGlvbi4gV2hpdGUgYmxvb2QgY2VsbCBjb3VudCByYWlzZWQgYXQgMTQuMi4KVHJlYXRtZW50IGluIEVEOiBJViBmbHVpZHMsIGZpcnN0IGRvc2Ugb2YgYW50aWJpb3RpYywgcGFyYWNldGFtb2wuCkRpc2NoYXJnZWQgaG9tZSBpbiBzdGFibGUgY29uZGl0aW9uLgpNZWRpY2F0aW9uczogQW1veGljaWxsaW4tY2xhdnVsYW5hdGUgODc1LzEyNSBtZyBieSBtb3V0aCB0d2ljZSBkYWlseSBmb3IgNyBkYXlzLiBQYXJhY2V0YW1vbCAxIGcgZXZlcnkgNiBob3VycyBhcyBuZWVkZWQgZm9yIGZldmVyLCBtYXggNCBnIHBlciBkYXkuCkZvbGxvdy11cDogU2VlIHlvdXIgcHJpbWFyeSBjYXJlIGRvY3RvciBpbiA3LTEwIGRheXMuIFJlcGVhdCBjaGVzdCBYLXJheSBpbiA2IHdlZWtzLgpSZXR1cm4gdG8gdGhlIEVEIGlmOiB0cm91YmxlIGJyZWF0aGluZywgY2hlc3QgcGFpbiwgY29uZnVzaW9uLCBmZXZlciBhYm92ZSAzOS41IEMgYWZ0ZXIgNDggaG91cnMgb2YgYW50aWJpb3RpY3MsIG9yIHVuYWJsZSB0byBrZWVwIGZsdWlkcyBkb3duLgpEci4gTC4gSGFkZGFkLCBFbWVyZ2VuY3kgTWVkaWNpbmU="
+      }
+     }
+    ]
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "DocumentReference",
+    "id": "doc-cxr",
+    "status": "current",
+    "subject": {
+     "reference": "Patient/pat-001"
+    },
+    "context": {
+     "encounter": [
+      {
+       "reference": "Encounter/enc-ed-0312"
+      }
+     ]
+    },
+    "type": {
+     "text": "Radiology report"
+    },
+    "description": "Chest X-ray report",
+    "date": "2026-03-12T21:00:00Z",
+    "author": [
+     {
+      "display": "Dr. K. Osei"
+     }
+    ],
+    "content": [
+     {
+      "attachment": {
+       "contentType": "text/plain",
+       "data": "Q0hFU1QgWC1SQVksIDIgVklFV1MKSW1wcmVzc2lvbjogUGF0Y2h5IGNvbnNvbGlkYXRpb24gaW4gdGhlIHJpZ2h0IGxvd2VyIGxvYmUgY29uc2lzdGVudCB3aXRoIHBuZXVtb25pYS4gTm8gcGxldXJhbCBlZmZ1c2lvbi4gSGVhcnQgc2l6ZSBub3JtYWwuCkRyLiBLLiBPc2VpLCBSYWRpb2xvZ3k="
+      }
+     }
+    ]
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "enc-clinic-0205",
+    "status": "finished",
+    "subject": {
+     "reference": "Patient/pat-001"
+    },
+    "class": {
+     "code": "AMB",
+     "display": "Outpatient"
+    },
+    "type": [
+     {
+      "text": "Endocrinology follow-up"
+     }
+    ],
+    "period": {
+     "start": "2026-02-05T09:00:00Z",
+     "end": "2026-02-05T09:30:00Z"
+    },
+    "reasonCode": [
+     {
+      "text": "Type 2 diabetes review"
+     }
+    ],
+    "serviceProvider": {
+     "display": "Diabetes Clinic"
+    },
+    "participant": [
+     {
+      "individual": {
+       "display": "Dr. R. Mensah"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "cond-t2dm",
+    "subject": {
+     "reference": "Patient/pat-001"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-clinic-0205"
+    },
+    "code": {
+     "text": "Type 2 diabetes mellitus",
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "44054006",
+       "display": "Type 2 diabetes mellitus"
+      }
+     ]
+    },
+    "clinicalStatus": {
+     "text": "active"
+    },
+    "verificationStatus": {
+     "text": "confirmed"
+    },
+    "onsetDateTime": "2019-06-01"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "id": "obs-a1c",
+    "status": "final",
+    "subject": {
+     "reference": "Patient/pat-001"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-clinic-0205"
+    },
+    "category": [
+     {
+      "text": "laboratory"
+     }
+    ],
+    "code": {
+     "text": "Hemoglobin A1c (HbA1c)"
+    },
+    "effectiveDateTime": "2026-02-01",
+    "valueQuantity": {
+     "value": 7.8,
+     "unit": "%"
+    },
+    "referenceRange": [
+     {
+      "text": "Below 5.7% (non-diabetic); individual target set by clinician"
+     }
+    ],
+    "interpretation": [
+     {
+      "text": "High"
+     }
+    ]
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "id": "obs-a1c-old",
+    "status": "final",
+    "subject": {
+     "reference": "Patient/pat-001"
+    },
+    "category": [
+     {
+      "text": "laboratory"
+     }
+    ],
+    "code": {
+     "text": "Hemoglobin A1c (HbA1c)"
+    },
+    "effectiveDateTime": "2025-08-04",
+    "valueQuantity": {
+     "value": 7.2,
+     "unit": "%"
+    },
+    "interpretation": [
+     {
+      "text": "High"
+     }
+    ]
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "MedicationRequest",
+    "id": "med-metformin",
+    "status": "active",
+    "intent": "order",
+    "subject": {
+     "reference": "Patient/pat-001"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-clinic-0205"
+    },
+    "medicationCodeableConcept": {
+     "text": "Metformin 1000 mg tablet"
+    },
+    "dosageInstruction": [
+     {
+      "text": "Take 1 tablet by mouth twice daily with meals"
+     }
+    ],
+    "authoredOn": "2026-02-05",
+    "requester": {
+     "display": "Dr. R. Mensah"
+    },
+    "reasonCode": [
+     {
+      "text": "Type 2 diabetes mellitus"
+     }
+    ]
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "DocumentReference",
+    "id": "doc-clinic",
+    "status": "current",
+    "subject": {
+     "reference": "Patient/pat-001"
+    },
+    "context": {
+     "encounter": [
+      {
+       "reference": "Encounter/enc-clinic-0205"
+      }
+     ]
+    },
+    "type": {
+     "text": "After visit summary"
+    },
+    "description": "Diabetes clinic after-visit summary",
+    "date": "2026-02-05T09:40:00Z",
+    "author": [
+     {
+      "display": "Dr. R. Mensah"
+     }
+    ],
+    "content": [
+     {
+      "attachment": {
+       "contentType": "text/plain",
+       "data": "RElBQkVURVMgQ0xJTklDIC0gQUZURVIgVklTSVQgU1VNTUFSWQpZb3VyIEhiQTFjIGlzIDcuOCUsIHVwIGZyb20gNy4yJSBzaXggbW9udGhzIGFnby4gVGFyZ2V0IGFncmVlZDogYmVsb3cgNyUuClBsYW46IENvbnRpbnVlIG1ldGZvcm1pbiAxMDAwIG1nIHR3aWNlIGRhaWx5IHdpdGggbWVhbHMuIERpZXRpdGlhbiByZWZlcnJhbCBwbGFjZWQuIFdhbGsgMzAgbWludXRlcywgNSBkYXlzIGEgd2Vlay4KTmV4dCBhcHBvaW50bWVudDogMyBtb250aHMsIHdpdGggcmVwZWF0IEhiQTFjIGJlZm9yZWhhbmQuCkRyLiBSLiBNZW5zYWgsIEVuZG9jcmlub2xvZ3k="
+      }
+     }
+    ]
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "AllergyIntolerance",
+    "id": "allergy-sulfa",
+    "patient": {
+     "reference": "Patient/pat-001"
+    },
+    "code": {
+     "text": "Sulfonamide antibiotics"
+    },
+    "clinicalStatus": {
+     "text": "active"
+    },
+    "criticality": "high",
+    "reaction": [
+     {
+      "manifestation": [
+       {
+        "text": "Hives"
+       }
+      ],
+      "severity": "moderate"
+     }
+    ]
+   }
+  }
+ ]
+}

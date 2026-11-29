@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post-Visit Assistant</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --muted:#5b6475; --accent:#0b6bcb; --me:#e7f0fb; --warn:#fdecea; --warn-ink:#8a1c12; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#12151b; --card:#1b2029; --ink:#e7eaf0; --muted:#9aa3b5; --accent:#5aa2ff; --me:#1f3250; --warn:#3a1d1a; --warn-ink:#ffb4a8; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui, sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:16px; display:flex; flex-direction:column; height:100dvh; }
+  header { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  h1 { font-size:1.15rem; margin:0; }
+  .note { font-size:.85rem; color:var(--muted); margin:8px 0 12px; }
+  #log { flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:10px; padding:4px 0; }
+  .msg { padding:10px 14px; border-radius:12px; background:var(--card); max-width:88%; white-space:pre-wrap; }
+  .me { align-self:flex-end; background:var(--me); }
+  .emergency, .self_harm { background:var(--warn); color:var(--warn-ink); font-weight:600; }
+  .meta { font-size:.75rem; color:var(--muted); margin-top:4px; }
+  form { display:flex; gap:8px; padding-top:12px; }
+  input { flex:1; padding:12px; border-radius:10px; border:1px solid var(--muted); background:var(--card); color:var(--ink); font:inherit; }
+  button, a.btn { padding:10px 16px; border-radius:10px; border:0; background:var(--accent); color:#fff; font:inherit; cursor:pointer; text-decoration:none; }
+  #signin { text-align:center; margin-top:20vh; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Post-Visit Assistant</h1>
+    <button id="logout" hidden>Sign out</button>
+  </header>
+  <p class="note">Answers come from your hospital record. This assistant does not replace your doctor. In an emergency, call your local emergency number.</p>
+
+  <div id="signin" hidden><a class="btn" href="/login">Sign in with your patient portal</a></div>
+  <div id="log" hidden></div>
+  <form id="f" hidden>
+    <input id="q" autocomplete="off" placeholder="e.g. What did the doctor find at my last visit?" maxlength="4000">
+    <button>Send</button>
+  </form>
+</main>
+<script>
+const log = document.getElementById('log'), f = document.getElementById('f'), q = document.getElementById('q');
+function add(text, cls, meta) {
+  const d = document.createElement('div'); d.className = 'msg ' + (cls || ''); d.textContent = text;
+  if (meta) { const m = document.createElement('div'); m.className = 'meta'; m.textContent = meta; d.appendChild(m); }
+  log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
+}
+async function init() {
+  const r = await fetch('/api/me');
+  if (r.status === 401) { document.getElementById('signin').hidden = false; return; }
+  const me = await r.json();
+  log.hidden = f.hidden = false; document.getElementById('logout').hidden = false;
+  add(`Hi ${me.name || 'there'}! Ask me about your diagnosis, a recent visit, your test results, or your medications.`);
+}
+f.onsubmit = async (e) => {
+  e.preventDefault(); const text = q.value.trim(); if (!text) return;
+  q.value = ''; add(text, 'me'); const pending = add('Looking at your record…');
+  try {
+    const r = await fetch('/api/chat', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ message:text }) });
+    if (r.status === 401) { location.reload(); return; }
+    const data = await r.json(); pending.remove();
+    add(data.reply, data.kind, data.tools_used.length ? 'Checked: ' + [...new Set(data.tools_used)].join(', ').replaceAll('_', ' ') : '');
+  } catch { pending.textContent = 'Connection problem. Please try again.'; }
+};
+document.getElementById('logout').onclick = async () => { await fetch('/logout', { method:'POST' }); location.reload(); };
+init();
+</script>
+</body>
+</html>
